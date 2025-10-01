@@ -1,0 +1,39 @@
+class FoodRatings
+ {
+    unordered_map<string, string> foodToCuisine;
+    unordered_map<string, int> foodToRating;
+
+    // For each cuisine, a max-heap storing (-rating, food)
+    unordered_map<string, priority_queue<pair<int, string>>> cuisineHeap;
+
+public:
+    FoodRatings(vector<string>& foods, vector<string>& cuisines, vector<int>& ratings) 
+    {
+        for (int i = 0; i < foods.size(); i++) {
+            foodToCuisine[foods[i]] = cuisines[i];
+            foodToRating[foods[i]] = ratings[i];
+            cuisineHeap[cuisines[i]].push({-ratings[i], foods[i]});
+        }
+    }
+
+    void changeRating(string food, int newRating)
+     {
+        string cuisine = foodToCuisine[food];
+        foodToRating[food] = newRating;
+        cuisineHeap[cuisine].push({-newRating, food});
+    }
+
+    string highestRated(string cuisine) {
+        auto& heap = cuisineHeap[cuisine];
+        while (!heap.empty()) {
+            auto [negRating, food] = heap.top();
+             if (-negRating == foodToRating[food])
+              {
+                return food;
+            }
+            heap.pop(); // discard outdated entry
+        }
+        return "";
+    }
+
+};
